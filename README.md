@@ -27,9 +27,10 @@ cp scripts/config.local.sh.example scripts/config.local.sh
 ## Layout
 
 ```
-cluster.conf                            VM sizing + mount policy (sourced by setup.sh)
+cluster.conf                            VM sizing + mount policy + AGENT_IMAGES (sourced by setup.sh)
 agents/*.yaml                           one file per agent env (Helm values)
 k3s-manifests/05-coredns-custom.yaml    coredns-custom ConfigMap (forwarders + private zones)
+docker/<name>/Dockerfile                agent container image build contexts (built per AGENT_IMAGES)
 ```
 
 ## Notes
