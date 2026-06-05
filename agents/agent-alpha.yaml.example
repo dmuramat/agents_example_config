@@ -1,0 +1,25 @@
+# Example agent environment. Copy to agent-alpha.yaml (drop .example) and edit,
+# or generate one with the public repo's scripts/new-agent.sh.
+#
+# The appset discovers every agents/*.yaml here and renders charts/agent-env
+# (+ charts/agent-vcluster) from the public repo with this file as Helm values.
+name: agent-alpha
+
+# Local git repos to mount + clone into the agent's workspace. Under constricted
+# mounts (cluster.conf), each hostPath must be added before the VM is created.
+repos:
+  - hostPath: /path/to/your/project
+  # - hostPath: /path/to/your/shared-lib
+
+# Egress allowlist (FQDN/CIDR). The chart ships neutral defaults (docs,
+# registries, api.anthropic.com); add site-specific destinations here. Lists
+# REPLACE the chart defaults, so repeat the ones you still want.
+# egress:
+#   apis:
+#     - "api.anthropic.com"
+#     - "*.your-overlay.example"
+#   cidrs:
+#     - cidr: "10.0.0.10/32"
+#       ports:
+#         - port: "6443"
+#           protocol: TCP

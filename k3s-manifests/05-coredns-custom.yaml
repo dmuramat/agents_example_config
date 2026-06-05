@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: coredns-custom
+  namespace: kube-system
+data:
+  # Override the upstream DNS forwarder.
+  # The colima VM's /etc/resolv.conf points to 192.168.5.3 which has nothing
+  # listening on :53, so CoreDNS cannot resolve external names. This override
+  # forwards to public DNS instead.
+  forward.override: |
+    forward . 8.8.8.8 8.8.4.4 {
+      prefer_udp
+    }
+
+  # Add site-specific zones here, e.g. a private overlay-network resolver:
+  # example.server: |
+  #   internal.example {
+  #       errors
+  #       cache 30
+  #       forward . 10.0.0.53
+  #   }
