@@ -2,19 +2,33 @@ FROM ubuntu:24.04
 
 ARG TARGETARCH=arm64
 
+# UTF-8 locale so the TUI box-drawing/Unicode glyphs render correctly
+ENV LANG=C.UTF-8
+ENV LC_ALL=C.UTF-8
+
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     curl \
     ca-certificates \
     openssh-client \
     jq \
+    tmux \
     vim \
     python3 \
     python3-pip \
     python3-venv \
     nodejs \
     npm \
-    && rm -rf /var/lib/apt/lists/*
+    locales \
+    ncurses-term \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /home/agent \
+    && echo 'set -g default-terminal "tmux-256color"' > /home/agent/.tmux.conf \
+    && echo 'set -as terminal-features ",*:RGB"' >> /home/agent/.tmux.conf \
+    && echo "setw -g mode-keys vi" >> /home/agent/.tmux.conf \
+    && echo "bind -T copy-mode-vi 'v' send -X begin-selection" >> /home/agent/.tmux.conf \
+    && echo "bind -T copy-mode-vi 'y' send -X copy-selection" >> /home/agent/.tmux.conf \
+    && echo "bind -T copy-mode-vi 'Escape' send -X clear-selection" >> /home/agent/.tmux.conf
 
 # Install Helm
 RUN curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
@@ -50,7 +64,7 @@ RUN mkdir -p /workspace
 # Non-root user
 RUN userdel -r ubuntu \
     && useradd -u 1000 -m -s /bin/bash agent \
-    && chown agent:agent /workspace
+    && chown -R agent:agent /workspace /home/agent
 USER agent
 
 WORKDIR /workspace
